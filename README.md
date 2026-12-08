@@ -68,6 +68,7 @@ The words are stored in a `ram_1r1w` with an asynchronous read (core `asylum:com
 - Push and pop in the same cycle: the top word is replaced
 - Full stack: push refused (default) or accepted, the oldest word being overwritten (`OVERWRITE /= 0`)
 - Cyclic pointer (`CYCLIC_PTR`): a pop on an empty stack still moves the pointer, the next pop reads the word below
+- `SIM_RANDOM_INIT = true`: pseudo-random initial content of the RAM in simulation instead of `'U'`, synthesis unchanged
 - Clock enable `cke_i`, asynchronous reset `arstn_i` and synchronous reset `srst_i`, usable together
 
 ## Block Diagram
@@ -150,6 +151,9 @@ Top-level entity: **`stack`** ([hdl/stack.vhd](hdl/stack.vhd)), component in `as
 | `DEPTH` | natural | `4` | Number of words, a power of 2 (the pointer wraps modulo `2**log2(DEPTH)`, `ram_1r1w` reports an error in simulation otherwise) |
 | `OVERWRITE` | natural | `0` | `0`: a push on a full stack is refused (`push_ack_o = 0`); `/= 0`: it is accepted and overwrites the oldest word |
 | `CYCLIC_PTR` | boolean | `false` | `true`: a pop on an empty stack (without push in the same cycle) still moves the pointer back, the next pop reads the word below; needs `OVERWRITE /= 0` (assertion failure otherwise). `false`: a pop on an empty stack is ignored |
+| `SIM_RANDOM_INIT` | boolean | `false` | Simulation only, passed to `ram_1r1w`: `false`, the RAM starts at `'U'`; `true`, it starts with a pseudo-random content. No effect on synthesis |
+
+`SIM_RANDOM_INIT`: the RAM is not reset, its content at power-up is unknown. By default the simulation shows it as `'U'`. With `CYCLIC_PTR`, a pop on an empty stack reads a word that may never have been written: with `SIM_RANDOM_INIT = true` this word is defined (pseudo-random, as on silicon, the same at every run) and the user goes on, instead of propagating `'U'` / `'X'`. See `ram_init` in [asylum-component-ram](https://github.com/deuskane/asylum-component-ram): synthesis sees no initial value.
 
 ## Resources
 
@@ -223,13 +227,13 @@ This IP has no software interface: it is driven by hardware through its push and
 
 | File | DUT | Description |
 |------|-----|-------------|
-| [sim/stack/tb_stack.vhd](sim/stack/tb_stack.vhd) | `stack` | Self-checking UVVM testbench, generics `TESTS_LIST` (scenarios, see below), `WIDTH`, `DEPTH`, `OVERWRITE`, `CYCLIC_PTR`. Every cycle, the inputs are driven on the falling edge of the clock and, a quarter period later, `pop_val_o`, `push_ack_o` and `pop_data_o` (when the stack is not empty) are compared with a reference model of the stack content |
+| [sim/stack/tb_stack.vhd](sim/stack/tb_stack.vhd) | `stack` | Self-checking UVVM testbench, generics `TESTS_LIST` (scenarios, see below), `WIDTH`, `DEPTH`, `OVERWRITE`, `CYCLIC_PTR`, `SIM_RANDOM_INIT`. Every cycle, the inputs are driven on the falling edge of the clock and, a quarter period later, `pop_val_o`, `push_ack_o` and `pop_data_o` (when the stack is not empty) are compared with a reference model of the stack content |
 
 The cycle procedure, the reference model and the reset pulse are in [tb_stack_bfm_pkg](sim/stack/tb_stack_bfm_pkg.vhd); one package per scenario (`tb_stack_<name>_pkg`); names, applicability and dispatch in [tb_stack_tests_pkg](sim/stack/tb_stack_tests_pkg.vhd). The pushed words toggle every bit (`i`, inverted every other pair of words) and each scenario of a list pushes other words than the previous one: the RAM is not reset, a missing write can not read back an equal word.
 
 ### Scenarios (`TESTS_LIST`)
 
-The scenarios are chosen at run time with the generic `TESTS_LIST`: names separated by `,` without space (`lifo,push_full,lifo`), a name may be repeated. The sequencer first checks every name (an unknown name, or `cyclic` with `CYCLIC_PTR = false`, is a `TB_ERROR` before any scenario runs), then for each scenario drives a reset pulse with the inputs idle, logs `TEST <i>/<N> : <name>` and runs it: each scenario starts from reset. The empty list (default) only compiles and elaborates the testbench. The list is parsed and its names checked with `list_length` / `list_item` / `list_contains` of `asylum.string_pkg` (`asylum:utils:pkg` >= 1.10.0).
+The scenarios are chosen at run time with the generic `TESTS_LIST`: names separated by `,` without space (`lifo,push_full,lifo`), a name may be repeated. The sequencer first checks every name (an unknown name, `cyclic` with `CYCLIC_PTR = false`, or `pop_empty` without `CYCLIC_PTR` and `SIM_RANDOM_INIT`, is a `TB_ERROR` before any scenario runs), then for each scenario drives a reset pulse with the inputs idle, logs `TEST <i>/<N> : <name>` and runs it: each scenario starts from reset. The empty list (default) only compiles and elaborates the testbench. The list is parsed and its names checked with `list_length` / `list_item` / `list_contains` of `asylum.string_pkg` (`asylum:utils:pkg` >= 1.10.0).
 
 Checks counted as the `=> OK` lines of the log, reference configuration (`WIDTH = 10`, `DEPTH = 8`, `OVERWRITE = 1`, `CYCLIC_PTR = true`):
 
@@ -244,10 +248,11 @@ Checks counted as the `=> OK` lines of the log, reference configuration (`WIDTH 
 | `random` | 3409 | 1200 cycles of random push, pop and `cke_i` in three phases (towards full, towards empty, balanced), own seeds; with `CYCLIC_PTR`, no pop on an empty stack |
 | `cyclic` | 128 | `CYCLIC_PTR` only: `DEPTH+1` pushes, `DEPTH+3` pops (3 on the empty stack), 2 pushes, 4 pops, against a circular model of the RAM; then `srst_i`, and later `arstn_i`, put the pointer back to 0: the pops on the empty stack read the RAM from its last word down |
 | `sync_reset` | 89 | `srst_i` on a full stack: stack kept until the clock edge, then empty even with `cke_i = 0`; `srst_i` wins over a push+pop request; stack usable after it |
+| `pop_empty` | 8 | `CYCLIC_PTR` and `SIM_RANDOM_INIT = true` only (not in the reference configuration): `DEPTH` pops on the empty stack, `pop_data_o` is made of `0` and `1` only (run first, every word read was never written) |
 
-The other configurations run the whole list except `cyclic`: `sim_basic` 4143 checks, `sim_overwrite` 3734 checks.
+The other configurations run the whole list except `cyclic`: `sim_basic` 4143 checks, `sim_overwrite` 3734 checks; `sim_cyclic_random_init` runs `pop_empty` first, then every scenario with `SIM_RANDOM_INIT = true` (4284 checks).
 
-The testbench was validated with 30 mutants of [hdl/stack.vhd](hdl/stack.vhd) (flags, handshakes, counter and pointer updates, resets and clock enable priorities, RAM addresses, write enable and data bits, cyclic pointer), each scenario run alone in each configuration: every mutant is killed.
+The testbench was validated with 30 mutants of [hdl/stack.vhd](hdl/stack.vhd) (flags, handshakes, counter and pointer updates, resets and clock enable priorities, RAM addresses, write enable and data bits, cyclic pointer), each scenario run alone in each configuration: every mutant is killed. `SIM_RANDOM_INIT` not passed to `ram_1r1w` is killed by `pop_empty`; `SIM_RANDOM_INIT` forced to `true` is not (no scenario checks the `'U'` of the default: it depends on the words written by the scenarios run before).
 
 ### Targets
 
@@ -258,6 +263,7 @@ The testbench was validated with 30 mutants of [hdl/stack.vhd](hdl/stack.vhd) (f
 | `sim_cyclic_<name>` | `tb_stack` | One target per scenario: `sim_cyclic_reset_values`, `_lifo`, `_push_full`, `_push_pop`, `_cke`, `_async_reset`, `_random`, `_cyclic`, `_sync_reset` (4276 checks in all) |
 | `sim_basic` | `tb_stack` | `WIDTH = 8`, `DEPTH = 8`, `OVERWRITE = 0`: every scenario except `cyclic` (4143 checks) |
 | `sim_overwrite` | `tb_stack` | `WIDTH = 16`, `DEPTH = 4`, `OVERWRITE = 1`: every scenario except `cyclic` (3734 checks) |
+| `sim_cyclic_random_init` | `tb_stack` | Reference configuration with `SIM_RANDOM_INIT = true`: `pop_empty` first, then every scenario (4284 checks) |
 | `lint_ghdl` | `asylum.stack` | GHDL `-Wall` analysis and elaboration |
 | `lint_ghdl_synth_<config>` | `asylum.stack` | `ghdl --synth` check (no latch, synthesizable) with the generics of the configuration: `default`, `8x8b`, `4x16b_overwrite`, `32x10b`, `cyclic` (see [Resources](#resources)) |
 | `syn_<config>` | `asylum.stack` | Synthesis with Yosys, Artix-7 and sky130 (see [Resources](#resources)), same configurations as `lint_ghdl_synth_*` |
@@ -302,7 +308,7 @@ Outside the CI, GHDL writes a waveform `dut.fst`.
 
 | Core | Repository | Purpose |
 |------|------------|---------|
-| `asylum:component:ram` (>= 1.0.0) | [asylum-component-ram](https://github.com/deuskane/asylum-component-ram) | `ram_1r1w` storage (`ram_pkg`) |
+| `asylum:component:ram` (>= 1.4.0) | [asylum-component-ram](https://github.com/deuskane/asylum-component-ram) | `ram_1r1w` storage (`ram_pkg`), its generic `SIM_RANDOM_INIT` |
 | `asylum:utils:pkg` | [asylum-utils-pkg](https://github.com/deuskane/asylum-utils-pkg) | `math_pkg` (`log2`), through `asylum:component:ram`; the testbench needs >= 1.10.0 (`string_pkg` lists of `TESTS_LIST`) |
 | `asylum:utils:ghdl_synth` | [asylum-utils-generators](https://github.com/deuskane/asylum-utils-generators) | `ghdl --synth` check of the `lint_ghdl_synth_*` targets |
 | `asylum:utils:yosys_synth` | [asylum-utils-generators](https://github.com/deuskane/asylum-utils-generators) | Yosys synthesis of the `syn_*` targets (Artix-7 and sky130) |
