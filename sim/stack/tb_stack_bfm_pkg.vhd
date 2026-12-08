@@ -16,6 +16,7 @@
 -- Date        Version  Author   Description
 -- 2026-11-20  1.0      mrosiere Created (cycle procedure and model of the
 --                               former tb_stack)
+-- 2026-12-08  1.1      mrosiere cfg_t.random (SIM_RANDOM_INIT)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -36,6 +37,7 @@ package tb_stack_bfm_pkg is
     depth     : natural;   -- Power of 2
     overwrite : boolean;   -- OVERWRITE /= 0
     cyclic    : boolean;   -- CYCLIC_PTR
+    random    : boolean;   -- SIM_RANDOM_INIT
   end record cfg_t;
 
   -- Inputs of the DUT, driven by the testbench

@@ -21,6 +21,7 @@
 -- 2016-11-11  1.0      mrosiere Created
 -- 2017-03-05  1.0.1    mrosiere Fix sensitive list
 -- 2026-11-16  1.2      mrosiere Synchronous reset srst_i next to arstn_i
+-- 2026-12-08  1.3      mrosiere SIM_RANDOM_INIT passed to ram_1r1w
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -33,12 +34,14 @@ use     asylum.ram_pkg.all;
 entity stack is
   -- =====[ Parameters ]==========================
   generic (
-     WIDTH     : natural := 32;
-     DEPTH     : natural := 4;
-     OVERWRITE : natural := 0;
-     CYCLIC_PTR: boolean := false  -- true : purely cyclic pointer (KCPSM3) :
-                                     -- a pop on an empty stack still moves the
-                                     -- pointer (requires OVERWRITE /= 0)
+     WIDTH           : natural := 32;
+     DEPTH           : natural := 4;
+     OVERWRITE       : natural := 0;
+     CYCLIC_PTR      : boolean := false; -- true : purely cyclic pointer (KCPSM3) :
+                                          -- a pop on an empty stack still moves the
+                                          -- pointer (requires OVERWRITE /= 0)
+     SIM_RANDOM_INIT : boolean := false  -- Simulation only : pseudo-random initial
+                                          -- content of the RAM (else 'U', see ram_1r1w)
      );
   -- =====[ Interfaces ]==========================
   port (
@@ -177,9 +180,10 @@ architecture rtl of stack is
 
   ins_ram_1r1w : ram_1r1w
     generic map
-    (WIDTH    => WIDTH
-    ,DEPTH    => DEPTH
-    ,SYNC_READ=> false 
+    (WIDTH           => WIDTH
+    ,DEPTH           => DEPTH
+    ,SYNC_READ       => false
+    ,SIM_RANDOM_INIT => SIM_RANDOM_INIT
     )
     port map
     (clk_i    => clk_i
