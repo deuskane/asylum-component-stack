@@ -26,6 +26,7 @@
 --                               (tb_stack_<name>_pkg), helpers and model in
 --                               tb_stack_bfm_pkg, reset pulse before each
 --                               scenario
+-- 2026-12-08  3.1      mrosiere SIM_RANDOM_INIT generic, scenario pop_empty
 -------------------------------------------------------------------------------
 
 library ieee;

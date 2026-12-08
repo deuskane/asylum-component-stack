@@ -17,6 +17,7 @@
 -- Revisions  :
 -- Date        Version  Author  Description
 -- 2016-11-11  1.0      mrosiere	Created
+-- 2026-12-08  1.1      mrosiere SIM_RANDOM_INIT
 -------------------------------------------------------------------------------
 
 library ieee;

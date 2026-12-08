@@ -16,6 +16,7 @@
 -- Date        Version  Author   Description
 -- 2026-11-20  1.0      mrosiere Created (cycle procedure and model of the
 --                               former tb_stack)
+-- 2026-12-08  1.1      mrosiere cfg_t.random (SIM_RANDOM_INIT)
 -------------------------------------------------------------------------------
 
 library ieee;

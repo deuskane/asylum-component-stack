@@ -21,6 +21,7 @@
 -- 2016-11-11  1.0      mrosiere Created
 -- 2017-03-05  1.0.1    mrosiere Fix sensitive list
 -- 2026-11-16  1.2      mrosiere Synchronous reset srst_i next to arstn_i
+-- 2026-12-08  1.3      mrosiere SIM_RANDOM_INIT passed to ram_1r1w
 -------------------------------------------------------------------------------
 
 library ieee;
