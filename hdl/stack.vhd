@@ -33,12 +33,14 @@ use     asylum.ram_pkg.all;
 entity stack is
   -- =====[ Parameters ]==========================
   generic (
-     WIDTH     : natural := 32;
-     DEPTH     : natural := 4;
-     OVERWRITE : natural := 0;
-     CYCLIC_PTR: boolean := false  -- true : purely cyclic pointer (KCPSM3) :
-                                     -- a pop on an empty stack still moves the
-                                     -- pointer (requires OVERWRITE /= 0)
+     WIDTH           : natural := 32;
+     DEPTH           : natural := 4;
+     OVERWRITE       : natural := 0;
+     CYCLIC_PTR      : boolean := false; -- true : purely cyclic pointer (KCPSM3) :
+                                          -- a pop on an empty stack still moves the
+                                          -- pointer (requires OVERWRITE /= 0)
+     SIM_RANDOM_INIT : boolean := false  -- Simulation only : pseudo-random initial
+                                          -- content of the RAM (else 'U', see ram_1r1w)
      );
   -- =====[ Interfaces ]==========================
   port (
@@ -177,9 +179,10 @@ architecture rtl of stack is
 
   ins_ram_1r1w : ram_1r1w
     generic map
-    (WIDTH    => WIDTH
-    ,DEPTH    => DEPTH
-    ,SYNC_READ=> false 
+    (WIDTH           => WIDTH
+    ,DEPTH           => DEPTH
+    ,SYNC_READ       => false
+    ,SIM_RANDOM_INIT => SIM_RANDOM_INIT
     )
     port map
     (clk_i    => clk_i

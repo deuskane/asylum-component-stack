@@ -37,7 +37,8 @@ filesets:
     file_type    : vhdlSource
     logical_name : asylum
     depend       :
-      - ">=asylum:component:ram:1.0.0"
+      # ram_1r1w generic SIM_RANDOM_INIT
+      - ">=asylum:component:ram:1.4.0"
       
   #---------------------------------------
   # Testbench Files

@@ -27,12 +27,14 @@ package stack_pkg is
   component stack is
     -- =====[ Parameters ]==========================
     generic (
-      WIDTH     : natural := 32;
-      DEPTH     : natural := 4;
-      OVERWRITE : natural := 0;
-      CYCLIC_PTR: boolean := false  -- true : purely cyclic pointer (KCPSM3) :
-                                      -- a pop on an empty stack still moves the
-                                      -- pointer (requires OVERWRITE /= 0)
+      WIDTH           : natural := 32;
+      DEPTH           : natural := 4;
+      OVERWRITE       : natural := 0;
+      CYCLIC_PTR      : boolean := false; -- true : purely cyclic pointer (KCPSM3) :
+                                           -- a pop on an empty stack still moves the
+                                           -- pointer (requires OVERWRITE /= 0)
+      SIM_RANDOM_INIT : boolean := false  -- Simulation only : pseudo-random initial
+                                           -- content of the RAM (else 'U', see ram_1r1w)
       );
     -- =====[ Interfaces ]==========================
     port (
