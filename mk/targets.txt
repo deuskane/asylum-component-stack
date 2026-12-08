@@ -14,6 +14,7 @@ sim_cyclic_lifo                 : Simulation of stack (UVVM), OVERWRITE = 1, CYC
 sim_cyclic_push_full            : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - push on a full stack (overwrite of the oldest word)
 sim_cyclic_push_pop             : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - simultaneous push and pop at every level
 sim_cyclic_random               : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - 1200 cycles of random push, pop and cke_i
+sim_cyclic_random_init          : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - pop_empty first, then every scenario
 sim_cyclic_reset_values         : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - outputs during and after the reset
 sim_cyclic_sync_reset           : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - synchronous reset srst_i
 sim_overwrite                   : Simulation of stack (UVVM), OVERWRITE = 1 - every scenario (cyclic excepted)

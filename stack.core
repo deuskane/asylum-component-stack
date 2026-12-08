@@ -55,6 +55,7 @@ filesets:
       - sim/stack/tb_stack_random_pkg.vhd
       - sim/stack/tb_stack_cyclic_pkg.vhd
       - sim/stack/tb_stack_sync_reset_pkg.vhd
+      - sim/stack/tb_stack_pop_empty_pkg.vhd
       - sim/stack/tb_stack_tests_pkg.vhd
       - sim/stack/tb_stack.vhd
     file_type : vhdlSource-2008
@@ -219,13 +220,15 @@ targets:
 
   #---------------------------------------
   # tb_stack : compiled once per configuration (WIDTH, DEPTH, OVERWRITE,
-  # CYCLIC_PTR), scenarios chosen at run time (TESTS_LIST, empty : build
-  # and elaboration only).
-  # Reference configuration : cyclic pointer (every scenario applies) :
-  # sim_cyclic (build only) and one sim_cyclic_<test> target per
-  # scenario ; sim_basic and sim_overwrite run the whole list (cyclic
-  # excepted). Each target repeats the generics of its configuration :
-  # FuseSoC replaces the parameters list of an inherited target.
+  # CYCLIC_PTR, SIM_RANDOM_INIT), scenarios chosen at run time
+  # (TESTS_LIST, empty : build and elaboration only).
+  # Reference configuration : cyclic pointer (every scenario applies but
+  # pop_empty) : sim_cyclic (build only) and one sim_cyclic_<test> target
+  # per scenario ; sim_basic and sim_overwrite run the whole list (cyclic
+  # excepted), sim_cyclic_random_init (SIM_RANDOM_INIT = true) pop_empty
+  # first then every scenario. Each target repeats the generics of its
+  # configuration : FuseSoC replaces the parameters list of an inherited
+  # target.
   #---------------------------------------
   sim_cyclic: &sim_cyclic
     << : *default
@@ -382,6 +385,19 @@ targets:
       - OVERWRITE=1
       - CYCLIC_PTR=false
 
+  #---------------------------------------
+  sim_cyclic_random_init:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - pop_empty first, then every scenario
+    parameters      :
+      - TESTS_LIST=pop_empty,reset_values,lifo,push_full,push_pop,cke,async_reset,random,cyclic,sync_reset
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
 scripts:
 
   #---------------------------------------
@@ -423,6 +439,12 @@ parameters :
 
   CYCLIC_PTR :
     description : Purely cyclic pointer, a pop on an empty stack moves the pointer
+    datatype    : bool
+    default     : false
+    paramtype   : generic
+
+  SIM_RANDOM_INIT :
+    description : Pseudo-random initial content of the RAM in simulation (else U)
     datatype    : bool
     default     : false
     paramtype   : generic

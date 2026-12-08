@@ -44,11 +44,12 @@ use     work.tb_stack_tests_pkg.all;
 
 entity tb_stack is
   generic (
-    TESTS_LIST : string  := ""     -- Scenarios, e.g. "lifo,push_full"
-   ;WIDTH      : natural := 8
-   ;DEPTH      : natural := 8      -- Power of 2
-   ;OVERWRITE  : natural := 0
-   ;CYCLIC_PTR : boolean := false  -- Needs OVERWRITE /= 0
+    TESTS_LIST      : string  := ""     -- Scenarios, e.g. "lifo,push_full"
+   ;WIDTH           : natural := 8
+   ;DEPTH           : natural := 8      -- Power of 2
+   ;OVERWRITE       : natural := 0
+   ;CYCLIC_PTR      : boolean := false  -- Needs OVERWRITE /= 0
+   ;SIM_RANDOM_INIT : boolean := false  -- Pseudo-random initial content of the RAM
   );
 end entity tb_stack;
 
@@ -59,6 +60,7 @@ architecture sim of tb_stack is
                                ,depth     => DEPTH
                                ,overwrite => OVERWRITE /= 0
                                ,cyclic    => CYCLIC_PTR
+                               ,random    => SIM_RANDOM_INIT
                                );
 
   signal   clk_i   : std_logic := '0';
@@ -82,22 +84,23 @@ begin
   -----------------------------------------------------------------------------
   dut : stack
     generic map
-    (WIDTH       => WIDTH
-    ,DEPTH       => DEPTH
-    ,OVERWRITE   => OVERWRITE
-    ,CYCLIC_PTR  => CYCLIC_PTR
+    (WIDTH           => WIDTH
+    ,DEPTH           => DEPTH
+    ,OVERWRITE       => OVERWRITE
+    ,CYCLIC_PTR      => CYCLIC_PTR
+    ,SIM_RANDOM_INIT => SIM_RANDOM_INIT
     )
     port map
-    (clk_i       => clk_i
-    ,cke_i       => din.cke
-    ,arstn_i     => din.arstn
-    ,srst_i      => din.srst
-    ,push_val_i  => din.push_val
-    ,push_ack_o  => dout.push_ack
-    ,push_data_i => din.push_data
-    ,pop_val_o   => dout.pop_val
-    ,pop_ack_i   => din.pop_ack
-    ,pop_data_o  => dout.pop_data
+    (clk_i           => clk_i
+    ,cke_i           => din.cke
+    ,arstn_i         => din.arstn
+    ,srst_i          => din.srst
+    ,push_val_i      => din.push_val
+    ,push_ack_o      => dout.push_ack
+    ,push_data_i     => din.push_data
+    ,pop_val_o       => dout.pop_val
+    ,pop_ack_i       => din.pop_ack
+    ,pop_data_o      => dout.pop_data
     );
 
   -----------------------------------------------------------------------------
@@ -105,7 +108,7 @@ begin
   -----------------------------------------------------------------------------
   p_sequencer : process
   begin
-    log(ID_LOG_HDR, "WIDTH = " & to_string(WIDTH) & ", DEPTH = " & to_string(DEPTH) & ", OVERWRITE = " & to_string(OVERWRITE) & ", CYCLIC_PTR = " & to_string(CYCLIC_PTR) & ", TESTS_LIST : " & TESTS_LIST, C_SCOPE);
+    log(ID_LOG_HDR, "WIDTH = " & to_string(WIDTH) & ", DEPTH = " & to_string(DEPTH) & ", OVERWRITE = " & to_string(OVERWRITE) & ", CYCLIC_PTR = " & to_string(CYCLIC_PTR) & ", SIM_RANDOM_INIT = " & to_string(SIM_RANDOM_INIT) & ", TESTS_LIST : " & TESTS_LIST, C_SCOPE);
 
     -- Every name is checked before the first scenario
     for i in 1 to list_length(TESTS_LIST) loop
@@ -114,7 +117,7 @@ begin
         alert(TB_ERROR, "Unknown test """ & list_item(TESTS_LIST, i) & """ (tests : " & C_TESTS & ")", C_SCOPE);
       elsif not test_applies(list_item(TESTS_LIST, i), C_CFG)
       then
-        alert(TB_ERROR, "Test """ & list_item(TESTS_LIST, i) & """ does not apply to the generics (cyclic : CYCLIC_PTR = true)", C_SCOPE);
+        alert(TB_ERROR, "Test """ & list_item(TESTS_LIST, i) & """ does not apply to the generics (cyclic : CYCLIC_PTR = true ; pop_empty : CYCLIC_PTR and SIM_RANDOM_INIT = true)", C_SCOPE);
       end if;
     end loop;
 
