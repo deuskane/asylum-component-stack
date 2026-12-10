@@ -1,26 +1,49 @@
-default                         : Default Target
-lint_ghdl                       : Lint with GHDL (-Wall analysis and elaboration of stack)
-lint_ghdl_synth_32x10b          : Synthesis check of stack, 32x10 bits, overwrite
-lint_ghdl_synth_4x16b_overwrite : Synthesis check of stack, 4x16 bits, overwrite
-lint_ghdl_synth_8x8b            : Synthesis check of stack, 8x8 bits
-lint_ghdl_synth_cyclic          : Synthesis check of stack, 32x10 bits, overwrite, cyclic pointer
-lint_ghdl_synth_default         : Synthesis check of stack, default generics
-sim_basic                       : Simulation of stack (UVVM), OVERWRITE = 0 - every scenario (cyclic excepted)
-sim_cyclic                      : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - build only (scenarios of TESTS_LIST)
-sim_cyclic_async_reset          : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - asynchronous reset arstn_i
-sim_cyclic_cke                  : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - cke_i = 0 freezes the stack
-sim_cyclic_cyclic               : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - cyclic pointer, pop on an empty stack, pointer reset
-sim_cyclic_lifo                 : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - push up to full, pop in LIFO order
-sim_cyclic_push_full            : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - push on a full stack (overwrite of the oldest word)
-sim_cyclic_push_pop             : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - simultaneous push and pop at every level
-sim_cyclic_random               : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - 1200 cycles of random push, pop and cke_i
-sim_cyclic_random_init          : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - pop_empty first, then every scenario
-sim_cyclic_reset_values         : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - outputs during and after the reset
-sim_cyclic_sync_reset           : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - synchronous reset srst_i
-sim_overwrite                   : Simulation of stack (UVVM), OVERWRITE = 1 - every scenario (cyclic excepted)
-syn_32x10b                      : Synthesis (Artix-7, sky130) of stack, 32x10 bits, overwrite
-syn_4x16b_overwrite             : Synthesis (Artix-7, sky130) of stack, 4x16 bits, overwrite
-syn_8x8b                        : Synthesis (Artix-7, sky130) of stack, 8x8 bits
-syn_cyclic                      : Synthesis (Artix-7, sky130) of stack, 32x10 bits, overwrite, cyclic pointer
-syn_default                     : Synthesis (Artix-7, sky130) of stack, default generics
+default                             : Default Target
+lint_ghdl                           : Lint with GHDL (-Wall analysis and elaboration of stack)
+lint_ghdl_synth_32x10b              : Synthesis check of stack, 32x10 bits, overwrite
+lint_ghdl_synth_4x16b_overwrite     : Synthesis check of stack, 4x16 bits, overwrite
+lint_ghdl_synth_8x8b                : Synthesis check of stack, 8x8 bits
+lint_ghdl_synth_cyclic              : Synthesis check of stack, 32x10 bits, overwrite, cyclic pointer
+lint_ghdl_synth_default             : Synthesis check of stack, default generics
+sim_basic_async_reset               : Simulation of stack (UVVM), OVERWRITE = 0 - asynchronous reset arstn_i
+sim_basic_cke                       : Simulation of stack (UVVM), OVERWRITE = 0 - cke_i = 0 freezes the stack
+sim_basic_lifo                      : Simulation of stack (UVVM), OVERWRITE = 0 - push up to full, pop in LIFO order
+sim_basic_push_full                 : Simulation of stack (UVVM), OVERWRITE = 0 - push on a full stack (refused)
+sim_basic_push_pop                  : Simulation of stack (UVVM), OVERWRITE = 0 - simultaneous push and pop at every level
+sim_basic_random                    : Simulation of stack (UVVM), OVERWRITE = 0 - 1200 cycles of random push, pop and cke_i
+sim_basic_reset_values              : Simulation of stack (UVVM), OVERWRITE = 0 - outputs during and after the reset
+sim_basic_sync_reset                : Simulation of stack (UVVM), OVERWRITE = 0 - synchronous reset srst_i
+sim_cyclic                          : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - build only (scenarios of TESTS_LIST)
+sim_cyclic_async_reset              : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - asynchronous reset arstn_i
+sim_cyclic_cke                      : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - cke_i = 0 freezes the stack
+sim_cyclic_cyclic                   : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - cyclic pointer, pop on an empty stack, pointer reset
+sim_cyclic_lifo                     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - push up to full, pop in LIFO order
+sim_cyclic_push_full                : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - push on a full stack (overwrite of the oldest word)
+sim_cyclic_push_pop                 : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - simultaneous push and pop at every level
+sim_cyclic_random                   : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - 1200 cycles of random push, pop and cke_i
+sim_cyclic_random_init_async_reset  : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - asynchronous reset arstn_i
+sim_cyclic_random_init_cke          : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - cke_i = 0 freezes the stack
+sim_cyclic_random_init_cyclic       : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - cyclic pointer, pop on an empty stack, pointer reset
+sim_cyclic_random_init_lifo         : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - push up to full, pop in LIFO order
+sim_cyclic_random_init_pop_empty    : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - DEPTH pops on the empty stack, pop_data_o made of 0 and 1 (initial content of the RAM)
+sim_cyclic_random_init_push_full    : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - push on a full stack (overwrite of the oldest word)
+sim_cyclic_random_init_push_pop     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - simultaneous push and pop at every level
+sim_cyclic_random_init_random       : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - 1200 cycles of random push, pop and cke_i
+sim_cyclic_random_init_reset_values : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - outputs during and after the reset
+sim_cyclic_random_init_sync_reset   : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - synchronous reset srst_i
+sim_cyclic_reset_values             : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - outputs during and after the reset
+sim_cyclic_sync_reset               : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - synchronous reset srst_i
+sim_overwrite_async_reset           : Simulation of stack (UVVM), OVERWRITE = 1 - asynchronous reset arstn_i
+sim_overwrite_cke                   : Simulation of stack (UVVM), OVERWRITE = 1 - cke_i = 0 freezes the stack
+sim_overwrite_lifo                  : Simulation of stack (UVVM), OVERWRITE = 1 - push up to full, pop in LIFO order
+sim_overwrite_push_full             : Simulation of stack (UVVM), OVERWRITE = 1 - push on a full stack (overwrite of the oldest word)
+sim_overwrite_push_pop              : Simulation of stack (UVVM), OVERWRITE = 1 - simultaneous push and pop at every level
+sim_overwrite_random                : Simulation of stack (UVVM), OVERWRITE = 1 - 1200 cycles of random push, pop and cke_i
+sim_overwrite_reset_values          : Simulation of stack (UVVM), OVERWRITE = 1 - outputs during and after the reset
+sim_overwrite_sync_reset            : Simulation of stack (UVVM), OVERWRITE = 1 - synchronous reset srst_i
+syn_32x10b                          : Synthesis (Artix-7, sky130) of stack, 32x10 bits, overwrite
+syn_4x16b_overwrite                 : Synthesis (Artix-7, sky130) of stack, 4x16 bits, overwrite
+syn_8x8b                            : Synthesis (Artix-7, sky130) of stack, 8x8 bits
+syn_cyclic                          : Synthesis (Artix-7, sky130) of stack, 32x10 bits, overwrite, cyclic pointer
+syn_default                         : Synthesis (Artix-7, sky130) of stack, default generics
 

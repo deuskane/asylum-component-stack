@@ -7,10 +7,45 @@ on:
     branches: [ main, develop ]
 jobs:
 #<GENERATE_BEGIN>
-  sim_basic:
+  sim_basic_async_reset:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
     with:
-      name: sim_basic
+      name: sim_basic_async_reset
+
+  sim_basic_cke:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_basic_cke
+
+  sim_basic_lifo:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_basic_lifo
+
+  sim_basic_push_full:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_basic_push_full
+
+  sim_basic_push_pop:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_basic_push_pop
+
+  sim_basic_random:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_basic_random
+
+  sim_basic_reset_values:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_basic_reset_values
+
+  sim_basic_sync_reset:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_basic_sync_reset
 
   sim_cyclic:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
@@ -52,10 +87,55 @@ jobs:
     with:
       name: sim_cyclic_random
 
-  sim_cyclic_random_init:
+  sim_cyclic_random_init_async_reset:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
     with:
-      name: sim_cyclic_random_init
+      name: sim_cyclic_random_init_async_reset
+
+  sim_cyclic_random_init_cke:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_cyclic_random_init_cke
+
+  sim_cyclic_random_init_cyclic:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_cyclic_random_init_cyclic
+
+  sim_cyclic_random_init_lifo:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_cyclic_random_init_lifo
+
+  sim_cyclic_random_init_pop_empty:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_cyclic_random_init_pop_empty
+
+  sim_cyclic_random_init_push_full:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_cyclic_random_init_push_full
+
+  sim_cyclic_random_init_push_pop:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_cyclic_random_init_push_pop
+
+  sim_cyclic_random_init_random:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_cyclic_random_init_random
+
+  sim_cyclic_random_init_reset_values:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_cyclic_random_init_reset_values
+
+  sim_cyclic_random_init_sync_reset:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_cyclic_random_init_sync_reset
 
   sim_cyclic_reset_values:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
@@ -67,10 +147,45 @@ jobs:
     with:
       name: sim_cyclic_sync_reset
 
-  sim_overwrite:
+  sim_overwrite_async_reset:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
     with:
-      name: sim_overwrite
+      name: sim_overwrite_async_reset
+
+  sim_overwrite_cke:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_overwrite_cke
+
+  sim_overwrite_lifo:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_overwrite_lifo
+
+  sim_overwrite_push_full:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_overwrite_push_full
+
+  sim_overwrite_push_pop:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_overwrite_push_pop
+
+  sim_overwrite_random:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_overwrite_random
+
+  sim_overwrite_reset_values:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_overwrite_reset_values
+
+  sim_overwrite_sync_reset:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_overwrite_sync_reset
 
   lint_ghdl:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
@@ -128,7 +243,7 @@ jobs:
       name: syn_default
 
   badges:
-    needs: [sim_basic, sim_cyclic, sim_cyclic_async_reset, sim_cyclic_cke, sim_cyclic_cyclic, sim_cyclic_lifo, sim_cyclic_push_full, sim_cyclic_push_pop, sim_cyclic_random, sim_cyclic_random_init, sim_cyclic_reset_values, sim_cyclic_sync_reset, sim_overwrite, lint_ghdl, lint_ghdl_synth_32x10b, lint_ghdl_synth_4x16b_overwrite, lint_ghdl_synth_8x8b, lint_ghdl_synth_cyclic, lint_ghdl_synth_default, syn_32x10b, syn_4x16b_overwrite, syn_8x8b, syn_cyclic, syn_default]
+    needs: [sim_basic_async_reset, sim_basic_cke, sim_basic_lifo, sim_basic_push_full, sim_basic_push_pop, sim_basic_random, sim_basic_reset_values, sim_basic_sync_reset, sim_cyclic, sim_cyclic_async_reset, sim_cyclic_cke, sim_cyclic_cyclic, sim_cyclic_lifo, sim_cyclic_push_full, sim_cyclic_push_pop, sim_cyclic_random, sim_cyclic_random_init_async_reset, sim_cyclic_random_init_cke, sim_cyclic_random_init_cyclic, sim_cyclic_random_init_lifo, sim_cyclic_random_init_pop_empty, sim_cyclic_random_init_push_full, sim_cyclic_random_init_push_pop, sim_cyclic_random_init_random, sim_cyclic_random_init_reset_values, sim_cyclic_random_init_sync_reset, sim_cyclic_reset_values, sim_cyclic_sync_reset, sim_overwrite_async_reset, sim_overwrite_cke, sim_overwrite_lifo, sim_overwrite_push_full, sim_overwrite_push_pop, sim_overwrite_random, sim_overwrite_reset_values, sim_overwrite_sync_reset, lint_ghdl, lint_ghdl_synth_32x10b, lint_ghdl_synth_4x16b_overwrite, lint_ghdl_synth_8x8b, lint_ghdl_synth_cyclic, lint_ghdl_synth_default, syn_32x10b, syn_4x16b_overwrite, syn_8x8b, syn_cyclic, syn_default]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write

@@ -235,22 +235,31 @@ The cycle procedure, the reference model and the reset pulse are in [tb_stack_bf
 
 The scenarios are chosen at run time with the generic `TESTS_LIST`: names separated by `,` without space (`lifo,push_full,lifo`), a name may be repeated. The sequencer first checks every name (an unknown name, `cyclic` with `CYCLIC_PTR = false`, or `pop_empty` without `CYCLIC_PTR` and `SIM_RANDOM_INIT`, is a `TB_ERROR` before any scenario runs), then for each scenario drives a reset pulse with the inputs idle, logs `TEST <i>/<N> : <name>` and runs it: each scenario starts from reset. The empty list (default) only compiles and elaborates the testbench. The list is parsed and its names checked with `list_length` / `list_item` / `list_contains` of `asylum.string_pkg` (`asylum:utils:pkg` >= 1.10.0).
 
-Checks counted as the `=> OK` lines of the log, reference configuration (`WIDTH = 10`, `DEPTH = 8`, `OVERWRITE = 1`, `CYCLIC_PTR = true`):
+Configurations (generics of the `sim_<config>_*` targets):
 
-| Name | Checks | Description |
-|------|--------|-------------|
-| `reset_values` | 4 | Outputs during the reset and after it: empty stack, push accepted |
-| `lifo` | 49 | Push up to full, then pop in LIFO order: `pop_data_o` is the last word pushed at every level |
-| `push_full` | 58 | `DEPTH+3` pushes on a full stack: refused with `OVERWRITE = 0` (content kept), accepted with `OVERWRITE /= 0` (the stack keeps the last `DEPTH` words) |
-| `push_pop` | 381 | Push and pop in the same cycle at every level 0 to `DEPTH` (reset before each level): top word replaced; push only on an empty stack; pop only on a full stack with `OVERWRITE = 0` |
-| `cke` | 70 | `cke_i = 0` freezes the stack: push, pop and push+pop ignored, half full and full |
-| `async_reset` | 88 | `arstn_i` on a full stack: empty (and push accepted) before the next clock edge and after it; also with `cke_i = 0` and a push+pop request; stack usable after it |
-| `random` | 3409 | 1200 cycles of random push, pop and `cke_i` in three phases (towards full, towards empty, balanced), own seeds; with `CYCLIC_PTR`, no pop on an empty stack |
-| `cyclic` | 128 | `CYCLIC_PTR` only: `DEPTH+1` pushes, `DEPTH+3` pops (3 on the empty stack), 2 pushes, 4 pops, against a circular model of the RAM; then `srst_i`, and later `arstn_i`, put the pointer back to 0: the pops on the empty stack read the RAM from its last word down |
-| `sync_reset` | 89 | `srst_i` on a full stack: stack kept until the clock edge, then empty even with `cke_i = 0`; `srst_i` wins over a push+pop request; stack usable after it |
-| `pop_empty` | 8 | `CYCLIC_PTR` and `SIM_RANDOM_INIT = true` only (not in the reference configuration): `DEPTH` pops on the empty stack, `pop_data_o` is made of `0` and `1` only (run first, every word read was never written) |
+| Configuration | `WIDTH` | `DEPTH` | `OVERWRITE` | `CYCLIC_PTR` | `SIM_RANDOM_INIT` |
+|---------------|---------|---------|-------------|--------------|-------------------|
+| `cyclic` (reference) | 10 | 8 | 1 | `true` | `false` |
+| `basic` | 8 | 8 | 0 | `false` | `false` |
+| `overwrite` | 16 | 4 | 1 | `false` | `false` |
+| `cyclic_random_init` | 10 | 8 | 1 | `true` | `true` |
 
-The other configurations run the whole list except `cyclic`: `sim_basic` 4143 checks, `sim_overwrite` 3734 checks; `sim_cyclic_random_init` runs `pop_empty` first, then every scenario with `SIM_RANDOM_INIT = true` (4284 checks).
+Each scenario of each configuration is its own target `sim_<config>_<name>` (35 targets). Checks counted as the `=> OK` lines of the log (`-`: the scenario does not apply to the configuration):
+
+| Name | `cyclic` | `basic` | `overwrite` | `cyclic_random_init` | Description |
+|------|----------|---------|-------------|----------------------|-------------|
+| `reset_values` | 4 | 4 | 4 | 4 | Outputs during the reset and after it: empty stack, push accepted |
+| `lifo` | 49 | 49 | 25 | 49 | Push up to full, then pop in LIFO order: `pop_data_o` is the last word pushed at every level |
+| `push_full` | 58 | 58 | 34 | 58 | `DEPTH+3` pushes on a full stack: refused with `OVERWRITE = 0` (content kept), accepted with `OVERWRITE /= 0` (the stack keeps the last `DEPTH` words) |
+| `push_pop` | 381 | 378 | 153 | 381 | Push and pop in the same cycle at every level 0 to `DEPTH` (reset before each level): top word replaced; push only on an empty stack; pop only on a full stack with `OVERWRITE = 0` |
+| `cke` | 70 | 70 | 46 | 70 | `cke_i = 0` freezes the stack: push, pop and push+pop ignored, half full and full |
+| `async_reset` | 88 | 88 | 52 | 88 | `arstn_i` on a full stack: empty (and push accepted) before the next clock edge and after it; also with `cke_i = 0` and a push+pop request; stack usable after it |
+| `random` | 3409 | 3407 | 3367 | 3409 | 1200 cycles of random push, pop and `cke_i` in three phases (towards full, towards empty, balanced), own seeds; with `CYCLIC_PTR`, no pop on an empty stack |
+| `cyclic` | 128 | - | - | 128 | `CYCLIC_PTR` only: `DEPTH+1` pushes, `DEPTH+3` pops (3 on the empty stack), 2 pushes, 4 pops, against a circular model of the RAM; then `srst_i`, and later `arstn_i`, put the pointer back to 0: the pops on the empty stack read the RAM from its last word down |
+| `sync_reset` | 89 | 89 | 53 | 89 | `srst_i` on a full stack: stack kept until the clock edge, then empty even with `cke_i = 0`; `srst_i` wins over a push+pop request; stack usable after it |
+| `pop_empty` | - | - | - | 8 | `CYCLIC_PTR` and `SIM_RANDOM_INIT = true` only: `DEPTH` pops on the empty stack, `pop_data_o` is made of `0` and `1` only (first scenario after the start of the simulation, every word read was never written) |
+
+In all: `cyclic` 4276 checks, `basic` 4143, `overwrite` 3734, `cyclic_random_init` 4284.
 
 The testbench was validated with 30 mutants of [hdl/stack.vhd](hdl/stack.vhd) (flags, handshakes, counter and pointer updates, resets and clock enable priorities, RAM addresses, write enable and data bits, cyclic pointer), each scenario run alone in each configuration: every mutant is killed. `SIM_RANDOM_INIT` not passed to `ram_1r1w` is killed by `pop_empty`; `SIM_RANDOM_INIT` forced to `true` is not (no scenario checks the `'U'` of the default: it depends on the words written by the scenarios run before).
 
@@ -259,16 +268,13 @@ The testbench was validated with 30 mutants of [hdl/stack.vhd](hdl/stack.vhd) (f
 | Target | Toplevel | Description |
 |--------|----------|-------------|
 | `default` | `stack` | HDL fileset (not a simulation) |
-| `sim_cyclic` | `tb_stack` | Reference configuration (`WIDTH = 10`, `DEPTH = 8`, `OVERWRITE = 1`, `CYCLIC_PTR = true`): build and elaboration only (`TESTS_LIST` empty), base of the scenario targets and of the list runs |
-| `sim_cyclic_<name>` | `tb_stack` | One target per scenario: `sim_cyclic_reset_values`, `_lifo`, `_push_full`, `_push_pop`, `_cke`, `_async_reset`, `_random`, `_cyclic`, `_sync_reset` (4276 checks in all) |
-| `sim_basic` | `tb_stack` | `WIDTH = 8`, `DEPTH = 8`, `OVERWRITE = 0`: every scenario except `cyclic` (4143 checks) |
-| `sim_overwrite` | `tb_stack` | `WIDTH = 16`, `DEPTH = 4`, `OVERWRITE = 1`: every scenario except `cyclic` (3734 checks) |
-| `sim_cyclic_random_init` | `tb_stack` | Reference configuration with `SIM_RANDOM_INIT = true`: `pop_empty` first, then every scenario (4284 checks) |
+| `sim_cyclic` | `tb_stack` | Reference configuration: build and elaboration only (`TESTS_LIST` empty), base of the scenario targets and of the list runs |
+| `sim_<config>_<name>` | `tb_stack` | One target per scenario of each configuration (see [Scenarios](#scenarios-tests_list)): `sim_cyclic_<name>` (9), `sim_basic_<name>` (8), `sim_overwrite_<name>` (8), `sim_cyclic_random_init_<name>` (10) |
 | `lint_ghdl` | `asylum.stack` | GHDL `-Wall` analysis and elaboration |
 | `lint_ghdl_synth_<config>` | `asylum.stack` | `ghdl --synth` check (no latch, synthesizable) with the generics of the configuration: `default`, `8x8b`, `4x16b_overwrite`, `32x10b`, `cyclic` (see [Resources](#resources)) |
 | `syn_<config>` | `asylum.stack` | Synthesis with Yosys, Artix-7 and sky130 (see [Resources](#resources)), same configurations as `lint_ghdl_synth_*` |
 
-The reference configuration has a build-only base target and one target per scenario: one CI job per scenario, a failure is isolated. The other configurations have one target that runs their whole list: the `TEST <i>/<N>` header names a failing scenario. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
+Every configuration has one target per scenario: one CI job per scenario, each run starts from reset, a failure is isolated. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
 
 Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-stack/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
 
@@ -279,28 +285,27 @@ From a clone of [asylum-project](https://github.com/deuskane/asylum-project) (GH
 ```bash
 make help                        # variables, rules and targets
 make sim_cyclic_push_pop         # one scenario, log in log/
-make sim_basic                   # every scenario of a configuration
 make nonreg_sim                  # every sim_* target
 make nonreg_lint                 # every lint_* target
 make nonreg_syn                  # every syn_* target (Yosys, figures of Resources)
-make TARGETS_FILTER=^sim_cyclic nonreg_sim
+make TARGETS_FILTER=^sim_basic_ nonreg_sim   # every scenario of a configuration
 ```
 
 To run a list of scenarios, build the testbench once, then run the list without recompiling, either with FuseSoC (same `--build-root` and `--no-export` as the Makefile, so that the build of the target is reused; any generic of the target can be overridden after the VLNV):
 
 ```bash
 make sim_cyclic                  # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_cyclic asylum:component:stack:1.3.0 --TESTS_LIST=lifo,cyclic,lifo
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_cyclic asylum:component:stack:1.3.1 --TESTS_LIST=lifo,cyclic,lifo
 ```
 
 or in the build directory of the target. `EXTRA_OPTIONS` replaces every generic set by the target: repeat the generics of the configuration, else their default values apply:
 
 ```bash
-cd build/asylum_component_stack_1.3.0/sim_cyclic-ghdl
+cd build/asylum_component_stack_1.3.1/sim_cyclic-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=lifo,cyclic -gWIDTH=10 -gDEPTH=8 -gOVERWRITE=1 -gCYCLIC_PTR=true"
 ```
 
-To add a scenario: a `tb_stack_<name>_pkg` package with a `run` procedure in the `files_sim` fileset, its name in `C_TESTS` and its case in `run_test` of `tb_stack_tests_pkg`, a `sim_cyclic_<name>` target and the name in the `TESTS_LIST` of the other configurations in [stack.core](stack.core), then `make mk/targets.txt` and `make ci_generate`.
+To add a scenario: a `tb_stack_<name>_pkg` package with a `run` procedure in the `files_sim` fileset, its name in `C_TESTS` and its case in `run_test` of `tb_stack_tests_pkg`, a `sim_<config>_<name>` target for each configuration where it applies in [stack.core](stack.core), then `make mk/targets.txt` and `make ci_generate`.
 
 Outside the CI, GHDL writes a waveform `dut.fst`.
 
