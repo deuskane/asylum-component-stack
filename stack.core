@@ -23,9 +23,12 @@ CAPI=2:
 # 2026-12-08  1.3.0    mrosiere SIM_RANDOM_INIT passed to ram_1r1w (pseudo-random
 #                               initial content in simulation), ram >= 1.4.0,
 #                               scenario pop_empty, sim_cyclic_random_init
+# 2026-12-10  1.3.1    mrosiere One target per scenario in every configuration
+#                               (sim_basic_<test>, sim_overwrite_<test>,
+#                               sim_cyclic_random_init_<test>)
 #-----------------------------------------------------------------------------
 
-name : asylum:component:stack:1.3.0
+name : asylum:component:stack:1.3.1
 description : Stack
 
 filesets:

@@ -295,13 +295,13 @@ To run a list of scenarios, build the testbench once, then run the list without 
 
 ```bash
 make sim_cyclic                  # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_cyclic asylum:component:stack:1.3.0 --TESTS_LIST=lifo,cyclic,lifo
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_cyclic asylum:component:stack:1.3.1 --TESTS_LIST=lifo,cyclic,lifo
 ```
 
 or in the build directory of the target. `EXTRA_OPTIONS` replaces every generic set by the target: repeat the generics of the configuration, else their default values apply:
 
 ```bash
-cd build/asylum_component_stack_1.3.0/sim_cyclic-ghdl
+cd build/asylum_component_stack_1.3.1/sim_cyclic-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=lifo,cyclic -gWIDTH=10 -gDEPTH=8 -gOVERWRITE=1 -gCYCLIC_PTR=true"
 ```
 
