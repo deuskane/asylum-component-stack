@@ -225,13 +225,16 @@ targets:
   # tb_stack : compiled once per configuration (WIDTH, DEPTH, OVERWRITE,
   # CYCLIC_PTR, SIM_RANDOM_INIT), scenarios chosen at run time
   # (TESTS_LIST, empty : build and elaboration only).
-  # Reference configuration : cyclic pointer (every scenario applies but
-  # pop_empty) : sim_cyclic (build only) and one sim_cyclic_<test> target
-  # per scenario ; sim_basic and sim_overwrite run the whole list (cyclic
-  # excepted), sim_cyclic_random_init (SIM_RANDOM_INIT = true) pop_empty
-  # first then every scenario. Each target repeats the generics of its
-  # configuration : FuseSoC replaces the parameters list of an inherited
-  # target.
+  # One target sim_<config>_<test> per scenario of each configuration
+  # (each run starts from reset, a failure is isolated) :
+  # * cyclic (reference, every scenario applies but pop_empty) : sim_cyclic
+  #   (build only, base of every target) and sim_cyclic_<test>
+  # * basic (OVERWRITE = 0) and overwrite (OVERWRITE = 1) : sim_basic_<test>
+  #   and sim_overwrite_<test>, every scenario but cyclic
+  # * cyclic_random_init (reference with SIM_RANDOM_INIT = true) :
+  #   sim_cyclic_random_init_<test>, every scenario
+  # Each target repeats the generics of its configuration : FuseSoC
+  # replaces the parameters list of an inherited target.
   #---------------------------------------
   sim_cyclic: &sim_cyclic
     << : *default
@@ -365,36 +368,321 @@ targets:
       - CYCLIC_PTR=true
 
   #---------------------------------------
-  sim_basic:
+  sim_basic_reset_values:
   #---------------------------------------
     << : *sim_cyclic
-    description     : Simulation of stack (UVVM), OVERWRITE = 0 - every scenario (cyclic excepted)
+    description     : Simulation of stack (UVVM), OVERWRITE = 0 - outputs during and after the reset
     parameters      :
-      - TESTS_LIST=reset_values,lifo,push_full,push_pop,cke,async_reset,random,sync_reset
+      - TESTS_LIST=reset_values
       - WIDTH=8
       - DEPTH=8
       - OVERWRITE=0
       - CYCLIC_PTR=false
 
   #---------------------------------------
-  sim_overwrite:
+  sim_basic_lifo:
   #---------------------------------------
     << : *sim_cyclic
-    description     : Simulation of stack (UVVM), OVERWRITE = 1 - every scenario (cyclic excepted)
+    description     : Simulation of stack (UVVM), OVERWRITE = 0 - push up to full, pop in LIFO order
     parameters      :
-      - TESTS_LIST=reset_values,lifo,push_full,push_pop,cke,async_reset,random,sync_reset
+      - TESTS_LIST=lifo
+      - WIDTH=8
+      - DEPTH=8
+      - OVERWRITE=0
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_basic_push_full:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 0 - push on a full stack (refused)
+    parameters      :
+      - TESTS_LIST=push_full
+      - WIDTH=8
+      - DEPTH=8
+      - OVERWRITE=0
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_basic_push_pop:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 0 - simultaneous push and pop at every level
+    parameters      :
+      - TESTS_LIST=push_pop
+      - WIDTH=8
+      - DEPTH=8
+      - OVERWRITE=0
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_basic_cke:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 0 - cke_i = 0 freezes the stack
+    parameters      :
+      - TESTS_LIST=cke
+      - WIDTH=8
+      - DEPTH=8
+      - OVERWRITE=0
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_basic_async_reset:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 0 - asynchronous reset arstn_i
+    parameters      :
+      - TESTS_LIST=async_reset
+      - WIDTH=8
+      - DEPTH=8
+      - OVERWRITE=0
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_basic_random:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 0 - 1200 cycles of random push, pop and cke_i
+    parameters      :
+      - TESTS_LIST=random
+      - WIDTH=8
+      - DEPTH=8
+      - OVERWRITE=0
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_basic_sync_reset:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 0 - synchronous reset srst_i
+    parameters      :
+      - TESTS_LIST=sync_reset
+      - WIDTH=8
+      - DEPTH=8
+      - OVERWRITE=0
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_overwrite_reset_values:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1 - outputs during and after the reset
+    parameters      :
+      - TESTS_LIST=reset_values
       - WIDTH=16
       - DEPTH=4
       - OVERWRITE=1
       - CYCLIC_PTR=false
 
   #---------------------------------------
-  sim_cyclic_random_init:
+  sim_overwrite_lifo:
   #---------------------------------------
     << : *sim_cyclic
-    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - pop_empty first, then every scenario
+    description     : Simulation of stack (UVVM), OVERWRITE = 1 - push up to full, pop in LIFO order
     parameters      :
-      - TESTS_LIST=pop_empty,reset_values,lifo,push_full,push_pop,cke,async_reset,random,cyclic,sync_reset
+      - TESTS_LIST=lifo
+      - WIDTH=16
+      - DEPTH=4
+      - OVERWRITE=1
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_overwrite_push_full:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1 - push on a full stack (overwrite of the oldest word)
+    parameters      :
+      - TESTS_LIST=push_full
+      - WIDTH=16
+      - DEPTH=4
+      - OVERWRITE=1
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_overwrite_push_pop:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1 - simultaneous push and pop at every level
+    parameters      :
+      - TESTS_LIST=push_pop
+      - WIDTH=16
+      - DEPTH=4
+      - OVERWRITE=1
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_overwrite_cke:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1 - cke_i = 0 freezes the stack
+    parameters      :
+      - TESTS_LIST=cke
+      - WIDTH=16
+      - DEPTH=4
+      - OVERWRITE=1
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_overwrite_async_reset:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1 - asynchronous reset arstn_i
+    parameters      :
+      - TESTS_LIST=async_reset
+      - WIDTH=16
+      - DEPTH=4
+      - OVERWRITE=1
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_overwrite_random:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1 - 1200 cycles of random push, pop and cke_i
+    parameters      :
+      - TESTS_LIST=random
+      - WIDTH=16
+      - DEPTH=4
+      - OVERWRITE=1
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_overwrite_sync_reset:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1 - synchronous reset srst_i
+    parameters      :
+      - TESTS_LIST=sync_reset
+      - WIDTH=16
+      - DEPTH=4
+      - OVERWRITE=1
+      - CYCLIC_PTR=false
+
+  #---------------------------------------
+  sim_cyclic_random_init_pop_empty:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - DEPTH pops on the empty stack, pop_data_o made of 0 and 1 (initial content of the RAM)
+    parameters      :
+      - TESTS_LIST=pop_empty
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
+  #---------------------------------------
+  sim_cyclic_random_init_reset_values:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - outputs during and after the reset
+    parameters      :
+      - TESTS_LIST=reset_values
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
+  #---------------------------------------
+  sim_cyclic_random_init_lifo:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - push up to full, pop in LIFO order
+    parameters      :
+      - TESTS_LIST=lifo
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
+  #---------------------------------------
+  sim_cyclic_random_init_push_full:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - push on a full stack (overwrite of the oldest word)
+    parameters      :
+      - TESTS_LIST=push_full
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
+  #---------------------------------------
+  sim_cyclic_random_init_push_pop:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - simultaneous push and pop at every level
+    parameters      :
+      - TESTS_LIST=push_pop
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
+  #---------------------------------------
+  sim_cyclic_random_init_cke:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - cke_i = 0 freezes the stack
+    parameters      :
+      - TESTS_LIST=cke
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
+  #---------------------------------------
+  sim_cyclic_random_init_async_reset:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - asynchronous reset arstn_i
+    parameters      :
+      - TESTS_LIST=async_reset
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
+  #---------------------------------------
+  sim_cyclic_random_init_random:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - 1200 cycles of random push, pop and cke_i
+    parameters      :
+      - TESTS_LIST=random
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
+  #---------------------------------------
+  sim_cyclic_random_init_cyclic:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - cyclic pointer, pop on an empty stack, pointer reset
+    parameters      :
+      - TESTS_LIST=cyclic
+      - WIDTH=10
+      - DEPTH=8
+      - OVERWRITE=1
+      - CYCLIC_PTR=true
+      - SIM_RANDOM_INIT=true
+
+  #---------------------------------------
+  sim_cyclic_random_init_sync_reset:
+  #---------------------------------------
+    << : *sim_cyclic
+    description     : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true, SIM_RANDOM_INIT = true - synchronous reset srst_i
+    parameters      :
+      - TESTS_LIST=sync_reset
       - WIDTH=10
       - DEPTH=8
       - OVERWRITE=1
