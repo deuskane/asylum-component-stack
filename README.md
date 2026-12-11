@@ -268,7 +268,7 @@ The testbench was validated with 30 mutants of [hdl/stack.vhd](hdl/stack.vhd) (f
 | Target | Toplevel | Description |
 |--------|----------|-------------|
 | `default` | `stack` | HDL fileset (not a simulation) |
-| `sim_cyclic` | `tb_stack` | Reference configuration: build and elaboration only (`TESTS_LIST` empty), base of the scenario targets and of the list runs |
+| `_sim_cyclic` | `tb_stack` | Reference configuration: build and elaboration only (`TESTS_LIST` empty, no check), base of the scenario targets and of the list runs |
 | `sim_<config>_<name>` | `tb_stack` | One target per scenario of each configuration (see [Scenarios](#scenarios-tests_list)): `sim_cyclic_<name>` (9), `sim_basic_<name>` (8), `sim_overwrite_<name>` (8), `sim_cyclic_random_init_<name>` (10) |
 | `lint_ghdl` | `asylum.stack` | GHDL `-Wall` analysis and elaboration |
 | `lint_ghdl_synth_<config>` | `asylum.stack` | `ghdl --synth` check (no latch, synthesizable) with the generics of the configuration: `default`, `8x8b`, `4x16b_overwrite`, `32x10b`, `cyclic` (see [Resources](#resources)) |
@@ -276,7 +276,7 @@ The testbench was validated with 30 mutants of [hdl/stack.vhd](hdl/stack.vhd) (f
 
 Every configuration has one target per scenario: one CI job per scenario, each run starts from reset, a failure is isolated. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
 
-Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-stack/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
+Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-stack/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`. Build-only targets start with `_` (`_sim_cyclic`): they are not in the CI nor in `make nonreg_sim`, run them with `make _sim_<name>`.
 
 ### How to Run
 
@@ -294,14 +294,14 @@ make TARGETS_FILTER=^sim_basic_ nonreg_sim   # every scenario of a configuration
 To run a list of scenarios, build the testbench once, then run the list without recompiling, either with FuseSoC (same `--build-root` and `--no-export` as the Makefile, so that the build of the target is reused; any generic of the target can be overridden after the VLNV):
 
 ```bash
-make sim_cyclic                  # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_cyclic asylum:component:stack:1.3.1 --TESTS_LIST=lifo,cyclic,lifo
+make _sim_cyclic                 # build and elaboration (TESTS_LIST empty)
+fusesoc --cores-root . run --build-root build --no-export --run --target _sim_cyclic asylum:component:stack:1.3.1 --TESTS_LIST=lifo,cyclic,lifo
 ```
 
 or in the build directory of the target. `EXTRA_OPTIONS` replaces every generic set by the target: repeat the generics of the configuration, else their default values apply:
 
 ```bash
-cd build/asylum_component_stack_1.3.1/sim_cyclic-ghdl
+cd build/asylum_component_stack_1.3.1/_sim_cyclic-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=lifo,cyclic -gWIDTH=10 -gDEPTH=8 -gOVERWRITE=1 -gCYCLIC_PTR=true"
 ```
 
