@@ -1,3 +1,4 @@
+_sim_cyclic                         : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (scenarios of TESTS_LIST)
 default                             : Default Target
 lint_ghdl                           : Lint with GHDL (-Wall analysis and elaboration of stack)
 lint_ghdl_synth_32x10b              : Synthesis check of stack, 32x10 bits, overwrite
@@ -13,7 +14,6 @@ sim_basic_push_pop                  : Simulation of stack (UVVM), OVERWRITE = 0 
 sim_basic_random                    : Simulation of stack (UVVM), OVERWRITE = 0 - 1200 cycles of random push, pop and cke_i
 sim_basic_reset_values              : Simulation of stack (UVVM), OVERWRITE = 0 - outputs during and after the reset
 sim_basic_sync_reset                : Simulation of stack (UVVM), OVERWRITE = 0 - synchronous reset srst_i
-sim_cyclic                          : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - build only (scenarios of TESTS_LIST)
 sim_cyclic_async_reset              : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - asynchronous reset arstn_i
 sim_cyclic_cke                      : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - cke_i = 0 freezes the stack
 sim_cyclic_cyclic                   : Simulation of stack (UVVM), OVERWRITE = 1, CYCLIC_PTR = true - cyclic pointer, pop on an empty stack, pointer reset
